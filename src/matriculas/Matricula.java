@@ -4,6 +4,7 @@ import alunos.Aluno;
 import atividades.Atividade;
 import java.util.ArrayList;
 import java.util.List;
+import turmas.ComTurma;
 
 public class Matricula {
     private static int proximoCodigo = 1;
@@ -11,6 +12,7 @@ public class Matricula {
     private Aluno aluno;
     private List<Atividade> atividades;
     private boolean ativa;
+    private List<ComTurma> turmas; // ALTERADO (Menu): turmas em que o aluno está inscrito
 
     public Matricula(Aluno aluno) {
         if (aluno == null) {
@@ -19,6 +21,7 @@ public class Matricula {
         this.codigo = proximoCodigo++;
         this.aluno = aluno;
         this.atividades = new ArrayList<>();
+        this.turmas = new ArrayList<>();
         this.ativa = true;
     }
 
@@ -56,6 +59,27 @@ public class Matricula {
 
     public boolean removerAtividade(Atividade atividade) {
         return atividades.remove(atividade);
+    }
+
+    // ALTERADO (Menu): controle das turmas, usado por Academia.inscrever/cancelarInscricao
+    public List<ComTurma> getTurmas() {
+        return new ArrayList<>(turmas);
+    }
+
+    public void adicionarTurma(ComTurma turma) {
+        if (turma == null) {
+            throw new IllegalArgumentException("Turma inválida");
+        }
+        if (!this.ativa) {
+            throw new IllegalStateException("Matricula trancada");
+        }
+        if (!turmas.contains(turma)) {
+            turmas.add(turma);
+        }
+    }
+
+    public boolean removerTurma(ComTurma turma) {
+        return turmas.remove(turma);
     }
 
     public void trancar() {
