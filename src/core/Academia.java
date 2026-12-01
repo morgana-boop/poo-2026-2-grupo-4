@@ -263,7 +263,7 @@ public class Academia {
             return "Matrícula já trancada";
         }
 
-        for (ComTurma t : m.getTurmas()) {
+        for (ComTurma t : new ArrayList<>(m.getTurmas())) {
             m.removerTurma(t);
             t.liberarVaga();
         }

@@ -6,14 +6,13 @@ public class AvaliacaoFisica implements ComTurma {
     private int vagasOcupadas;
 
     public AvaliacaoFisica(String horario, int capacidadeMaxima) {
-        // ALTERADO (Menu): construtor agora lança exceção (regra do projeto) em vez de só imprimir
         if (horario == null || horario.isBlank()) {
             throw new IllegalArgumentException("Horário inválido");
         }
         if (capacidadeMaxima <= 0) {
             throw new IllegalArgumentException("A capacidade máxima deve ser maior que zero.");
         }
-        this.horario = horario;
+        this.horario = horario.trim();
         this.capacidadeMaxima = capacidadeMaxima;
         this.vagasOcupadas = 0;
     }
@@ -41,7 +40,7 @@ public class AvaliacaoFisica implements ComTurma {
         return false;
     }
 
-    public String gethorario() {
+    public String getHorario() {
         return horario;
     }
 
@@ -49,7 +48,6 @@ public class AvaliacaoFisica implements ComTurma {
         return capacidadeMaxima;
     }
 
-    // ALTERADO (Menu): renomeado de descricao() para descrever() (método da interface)
     @Override
     public String descrever() {
         return "Avaliação Física | Horário: " + horario + " | Vagas: " + vagasDisponiveis() + "/" + capacidadeMaxima + " | Gratuita (alunos matriculados)";
