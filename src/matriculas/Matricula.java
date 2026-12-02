@@ -5,9 +5,27 @@ import alunos.Aluno;
 import atividades.Atividade;
 import java.util.ArrayList;
 import java.util.List;
-import turmas.ComTurma; // FIX
+import turmas.ComTurma;
+
 
 public class Matricula {
+private static int proximoCodigo  = 1;
+private int codigo; 
+private Aluno aluno; 
+private List<Atividade> atividades;
+private boolean ativa;
+private List<ComTurma> turmas;
+
+public Matricula(Aluno aluno) {
+    if(aluno == null){
+        throw new IllegalArgumentException("Aluno inválido");
+    }
+    this.codigo = proximoCodigo++;
+    this.aluno = aluno;
+    this.atividades = new ArrayList <>();
+    this.ativa = true;
+    this.turmas = new ArrayList <>();
+}
 
     private static int proximoCodigo = 1;
     private int codigo;
@@ -32,13 +50,13 @@ public class Matricula {
         return codigo;
     }
 
-    public Aluno getAluno() {
-        return aluno;
-    }
+public List<ComTurma> getTurmas() {
+    return  new ArrayList<>(turmas);
+}
 
-    public boolean verificacaoAtiva() {
-        return ativa;
-    }
+public boolean possuiAtividade(Atividade atividade){ 
+    return atividades.contains(atividade);
+}
 
     public List<Atividade> getAtividades() {
         return new ArrayList<>(atividades);
@@ -71,19 +89,31 @@ public class Matricula {
         return atividades.remove(atividade);
     }
 
-    // FIX
-    public void adicionarTurma(ComTurma turma) {
-        if (!turmas.contains(turma)) {
-            turmas.add(turma);
-        }
+public void adicionarTurma(ComTurma turma){
+    if(turma == null){
+        throw new IllegalArgumentException("Turma Inválida");
     }
-
-    // FIX
-    public boolean removerTurma(ComTurma turma) {
-        return turmas.remove(turma);
+    if (!this.ativa){
+        throw new IllegalStateException("Matrícula Trancada");
     }
-
-    public void trancar() {
+    if(!turmas.contains(turma)){
+        turmas.add(turma);
+    }
+    if(turma instanceof Atividade && !atividades.contains(turma)){
+        atividades.add((Atividade)turma);
+    }
+}
+public boolean removerTurma(ComTurma turma){
+    if(turma == null){
+        return  false;
+    }
+    boolean removida = turmas.remove(turma);
+    if(turma instanceof Atividade){
+        atividades.remove(turma);
+    }
+    return removida;
+}
+    public void trancar(){
         this.ativa = false;
     }
 
