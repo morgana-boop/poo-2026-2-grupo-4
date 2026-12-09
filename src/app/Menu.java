@@ -6,7 +6,7 @@ import core.Academia;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Scanner;
-//import relatorios.Relatorios;
+import relatorios.Relatorio;
 import turmas.AvaliacaoFisica;
 import turmas.ComTurma;
 
@@ -16,7 +16,7 @@ public class Menu {
 
     private Scanner scanner = new Scanner(System.in);
     private Academia academia = new Academia();
-    // private Relatorios relatorios = new Relatorios(academia);
+    private Relatorio relatorios = new Relatorio(academia);
 
     public Menu() {
         academia.cadastrarTurma(new AvaliacaoFisica("08:00", 10));
@@ -34,7 +34,7 @@ public class Menu {
             System.out.println("4 - Inscrever em turma");
             System.out.println("5 - Cancelar inscrição");
             System.out.println("6 - Trancar matrícula");
-            // System.out.println("7 - Relatórios");
+            System.out.println("7 - Relatórios");
             System.out.println("0 - Sair");
             if (!scanner.hasNextLine())
                 break;
@@ -51,8 +51,8 @@ public class Menu {
                 cancelarInscricao();
             else if (opcao == 6)
                 System.out.println(academia.trancarMatricula(lerTexto("CPF do aluno: ")));
-            // else if (opcao == 7)
-            // menuRelatorios();
+            else if (opcao == 7)
+                menuRelatorios();
             else if (opcao == 0)
                 System.out.println("Encerrando sistema...");
             else
@@ -340,23 +340,19 @@ public class Menu {
         System.out.println(academia.cancelarInscricao(cpf, pos));
     }
 
-    /*
-     * private void menuRelatorios() {
-     * System.out.println("\nRELATÓRIOS");
-     * System.out.
-     * println("1 - Turmas com vagas\n2 - Mensalidade de um aluno\n3 - Alunos por atividade\n4 - Faturamento do mês\n0 - Voltar"
-     * );
-     * int op = lerInt("Escolha: ");
-     * if (op == 1)
-     * System.out.println(relatorios.turmasComVagas());
-     * else if (op == 2)
-     * System.out.println(relatorios.mensalidadeDoAluno(lerTexto("CPF: ")));
-     * else if (op == 3)
-     * System.out.println(relatorios.alunosPorAtividade());
-     * else if (op == 4)
-     * System.out.println(relatorios.faturamentoDoMes());
-     * else if (op != 0)
-     * System.out.println("Opção inválida!");
-     * }
-     */
+    private void menuRelatorios() {
+        System.out.println("\nRELATÓRIOS");
+        System.out.println("1 - Turmas com vagas\n2 - Mensalidade de um aluno\n3 - Alunos por atividade\n4 - Faturamento do mês\n0 - Voltar");
+        int op = lerInt("Escolha: ");
+        if (op == 1)
+            System.out.println(relatorios.turmasComVagas());
+        else if (op == 2)
+            System.out.println(relatorios.mensalidadeDoAluno(lerTexto("CPF: ")));
+        else if (op == 3)
+            System.out.println(relatorios.alunosPorAtividade());
+        else if (op == 4)
+            System.out.println(relatorios.faturamentoDoMes());
+        else if (op != 0)
+            System.out.println("Opção inválida!");
+    }
 }
