@@ -35,6 +35,7 @@ public class Menu {
             System.out.println("5 - Cancelar inscrição");
             System.out.println("6 - Trancar matrícula");
             System.out.println("7 - Relatórios");
+            System.out.println("8 - Reativar matrícula");
             System.out.println("0 - Sair");
             if (!scanner.hasNextLine())
                 break;
@@ -53,6 +54,8 @@ public class Menu {
                 System.out.println(academia.trancarMatricula(lerTexto("CPF do aluno: ")));
             else if (opcao == 7)
                 menuRelatorios();
+            else if (opcao == 8)
+                System.out.println(academia.reativarMatricula(lerTexto("CPF do aluno: ")));
             else if (opcao == 0)
                 System.out.println("Encerrando sistema...");
             else
@@ -314,30 +317,30 @@ public class Menu {
         ArrayList<ComTurma> lista = academia.getTurmas();
         if (lista.isEmpty())
             System.out.println("Nenhuma turma.");
-        for (int i = 0; i < lista.size(); i++)
-            System.out.println((i + 1) + " - " + lista.get(i).descrever());
+        for (ComTurma turma : lista)
+            System.out.println("Turma #" + turma.getCodigoTurma() + " - " + turma.descrever());
     }
 
     private void inscrever() {
         String cpf = lerTexto("CPF do aluno: ");
         listarTurmas();
-        int pos = lerInt("Posição da turma: ");
-        if (pos < 1) {
+        int codigoTurma = lerInt("Código da turma: ");
+        if (codigoTurma < 1) {
             System.out.println("Entrada inválida.");
             return;
         }
-        System.out.println(academia.inscrever(cpf, pos));
+        System.out.println(academia.inscrever(cpf, codigoTurma));
     }
 
     private void cancelarInscricao() {
         String cpf = lerTexto("CPF do aluno: ");
         listarTurmas();
-        int pos = lerInt("Posição da turma: ");
-        if (pos < 1) {
+        int codigoTurma = lerInt("Código da turma: ");
+        if (codigoTurma < 1) {
             System.out.println("Entrada inválida.");
             return;
         }
-        System.out.println(academia.cancelarInscricao(cpf, pos));
+        System.out.println(academia.cancelarInscricao(cpf, codigoTurma));
     }
 
     private void menuRelatorios() {

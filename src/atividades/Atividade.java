@@ -4,7 +4,7 @@ public abstract class Atividade {
 
     private int codigo;
     private String nome;
-    protected double valorBase; // ALTERADO (Menu): não é mais final, para permitir alterar o valor
+    private double valorBase;
 
     protected Atividade(int codigo, String nome, double valorBase) {
 	    if (codigo <= 0) {
@@ -30,6 +30,10 @@ public abstract class Atividade {
 
     public String getNome() {
         return this.nome;
+    }
+
+    public double getValorBase() {
+        return valorBase;
     }
 
     public abstract double calcularMensalidade();

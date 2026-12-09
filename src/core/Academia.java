@@ -5,6 +5,7 @@ import atividades.*;
 import alunos.*;
 import turmas.*;
 import matriculas.Matricula;
+import matriculas.GerenciadorMatriculas;
 
 // ALTERADO (Menu): esta classe só gerencia as listas; não lê nem imprime.
 // Os métodos devolvem String (mensagem) que o Menu exibe.
@@ -13,7 +14,7 @@ public class Academia {
     private ArrayList<Aluno> alunos = new ArrayList<>();
     private ArrayList<Atividade> atividades = new ArrayList<>();
     private ArrayList<ComTurma> turmas = new ArrayList<>();
-    private ArrayList<Matricula> matriculas = new ArrayList<>();
+    private final GerenciadorMatriculas matriculas = new GerenciadorMatriculas();
 
     public Academia() {
     }
@@ -33,7 +34,7 @@ public class Academia {
     }
 
     public ArrayList<Matricula> getMatriculas() {
-        return new ArrayList<>(matriculas);
+        return new ArrayList<>(matriculas.listar());
     }
 
     public Aluno buscarAluno(String cpf) {
@@ -55,9 +56,13 @@ public class Academia {
     }
 
     public Matricula buscarMatricula(String cpf) {
-        for (Matricula m : matriculas) {
-            if (m.getAluno().consultarCpf().equals(cpf)) {
-                return m;
+        return matriculas.buscarPorCpf(cpf);
+    }
+
+    public ComTurma buscarTurma(int codigoTurma) {
+        for (ComTurma turma : turmas) {
+            if (turma.getCodigoTurma() == codigoTurma) {
+                return turma;
             }
         }
         return null;
@@ -70,8 +75,7 @@ public class Academia {
             return "Atividade já cadastrada";
         }
 
-        atividades.add(atividade); // ALTERADO (Menu): sem instanceof; o Menu põe Natação/Pilates também em turmas
-                                   // (cadastrarTurma)
+        atividades.add(atividade); // O menu registra Natação e Pilates também em turmas.
 
         return "Atividade cadastrada: " + atividade.descrever();
     }
@@ -86,7 +90,7 @@ public class Academia {
     }
 
     public String cadastrarTurma(ComTurma turma) {
-        if (turmas.contains(turma)) {
+        if (buscarTurma(turma.getCodigoTurma()) != null) {
             return "Turma já cadastrada";
         }
 
@@ -132,7 +136,7 @@ public class Academia {
             if (m.verificacaoAtiva()) {
                 return "Aluno com matrícula ativa. Tranque a matrícula antes de remover";
             }
-            matriculas.remove(m);
+            matriculas.removerPorCodigo(m.getCodigo());
         }
 
         alunos.remove(a);
@@ -145,9 +149,9 @@ public class Academia {
             return "Atividade não encontrada";
         }
 
-        // ALTERADO (Menu): não remove o que está em uso; sem instanceof (remove das
-        // duas listas)
-        for (Matricula m : matriculas) {
+        // Não remove o que está em uso; remove da lista de atividades e
+        // da lista de turmas, quando aplicável.
+        for (Matricula m : matriculas.listar()) {
             if (m.possuiAtividade(at) || m.getTurmas().contains(at)) {
                 return "Atividade em uso por matrículas. Não pode ser removida";
             }
@@ -174,8 +178,7 @@ public class Academia {
 
         Matricula m = buscarMatricula(cpf);
         if (m == null) {
-            m = new Matricula(aluno);
-            matriculas.add(m);
+            m = matriculas.cadastrar(aluno);
         } else if (!m.verificacaoAtiva()) {
             return "Aluno com matrícula trancada";
         }
@@ -188,16 +191,17 @@ public class Academia {
         return "Aluno matriculado em " + atividade.getNome();
     }
 
-    public String inscrever(String cpf, int posicao) {
+    public String inscrever(String cpf, int codigoTurma) {
         Aluno aluno = buscarAluno(cpf);
         if (aluno == null) {
             return "Aluno não encontrado";
         }
-        if (posicao < 1 || posicao > turmas.size()) {
+        ComTurma turma = buscarTurma(codigoTurma);
+        if (turma == null) {
             return "Turma não encontrada";
         }
 
-        return inscreverEmTurma(aluno, turmas.get(posicao - 1));
+        return inscreverEmTurma(aluno, turma);
     }
 
     public String inscreverEmTurma(Aluno aluno, ComTurma turma) {
@@ -219,6 +223,9 @@ public class Academia {
         if (m.getTurmas().contains(turma)) {
             return "Aluno já inscrito nessa turma";
         }
+        if (turma.exigeAtividadeContratada() && !m.getAtividades().contains(turma)) {
+            return "Aluno não matriculado na atividade correspondente à turma";
+        }
         if (!turma.ocuparVaga()) {
             return "Turma lotada";
         }
@@ -227,16 +234,17 @@ public class Academia {
         return "Inscrição realizada";
     }
 
-    public String cancelarInscricao(String cpf, int posicao) {
+    public String cancelarInscricao(String cpf, int codigoTurma) {
         Aluno aluno = buscarAluno(cpf);
         if (aluno == null) {
             return "Aluno não encontrado";
         }
-        if (posicao < 1 || posicao > turmas.size()) {
+        ComTurma turma = buscarTurma(codigoTurma);
+        if (turma == null) {
             return "Turma não encontrada";
         }
 
-        return cancelarInscricao(aluno, turmas.get(posicao - 1));
+        return cancelarInscricao(aluno, turma);
     }
 
     public String cancelarInscricao(Aluno aluno, ComTurma turma) {
@@ -265,12 +273,27 @@ public class Academia {
             return "Matrícula já trancada";
         }
 
-        for (ComTurma t : new ArrayList<>(m.getTurmas())) {
-            m.removerTurma(t);
-            t.liberarVaga();
-        }
-
-        m.trancar();
+        matriculas.alterarStatus(m.getCodigo(), false);
         return "Matrícula trancada";
+    }
+
+    public String reativarMatricula(String cpf) {
+        Matricula m = buscarMatricula(cpf);
+        if (m == null) {
+            return "Aluno não matriculado";
+        }
+        if (m.verificacaoAtiva()) {
+            return "Matrícula já ativa";
+        }
+        matriculas.alterarStatus(m.getCodigo(), true);
+        return "Matrícula reativada. Realize novas inscrições nas turmas desejadas";
+    }
+
+    public double calcularFaturamentoMensal() {
+        return matriculas.calcularReceitaMensalAtiva();
+    }
+
+    public int contarMatriculasAtivas() {
+        return matriculas.contarAtivas();
     }
 }
