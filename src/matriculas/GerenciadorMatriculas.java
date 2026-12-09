@@ -21,8 +21,8 @@ public Matricula cadastrar(Aluno aluno) {
     if(aluno == null){
         throw new IllegalArgumentException("Aluno Inválido");
     }
-    if(aluno.consultarCpf() != null && possuiMatriculaAtiva(aluno.consultarCpf())) {
-        throw new IllegalStateException("O aluno já tem matrícula ativa");
+    if(buscarPorCpf(aluno.consultarCpf()) != null) {
+        throw new IllegalStateException("O aluno já tem matrícula cadastrada");
     }
 
     Matricula nova = new Matricula(aluno);
@@ -74,7 +74,7 @@ public Matricula buscarPorCodigo(int codigo) {
 
 public Matricula buscarPorCpf(String cpf) {
     if (cpf == null || cpf.isBlank()) {
-        throw new IllegalArgumentException("CPF inválido");
+        return null;
     }
     String cpfLimpo = cpf.replaceAll("\\D", "");
     for (Matricula m : this.matriculas) {
@@ -128,8 +128,8 @@ public double calcularReceitaMensalAtiva() {
 }
 public boolean removerPorCodigo(int codigo) {
     Matricula m = buscarPorCodigo(codigo);
-    if(m == null){
-        return  false;
+    if(m == null || m.verificacaoAtiva()){
+        return false;
     }
     return this.matriculas.remove(m);
 }

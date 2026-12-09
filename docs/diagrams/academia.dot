@@ -1,0 +1,34 @@
+digraph Academia {
+  graph [rankdir=BT, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.65, fontname="DejaVu Sans", label="Sistema Academia — Grupo 4", labelloc=t, fontsize=22];
+  node [shape=record, style=filled, fillcolor="#f7f5ff", color="#66518b", fontname="DejaVu Sans", fontsize=10, margin="0.13,0.09"];
+  edge [color="#40364f", fontname="DejaVu Sans", fontsize=9];
+  Atividade [label="{«abstract» Atividade|- codigo: int\l- nome: String\l- valorBase: double\l|+ calcularMensalidade(): double\l}"];
+  Musculacao [label="{Musculacao|+ calcularMensalidade(): double\l}"];
+  Natacao [label="{Natacao|- codigoTurma: int\l- capacidadeMaxima: int\l- vagasOcupadas: int\l}"];
+  Pilates [label="{Pilates|- codigoTurma: int\l- capacidadeMaxima: int\l- vagasOcupadas: int\l}"];
+  Aluno [label="{«abstract» Aluno|- nome: String\l- cpf: String\l- idade: int\l|+ percentualDeDesconto(): double\l}"];
+  Regular [label="AlunoRegular"]; Estudante [label="AlunoEstudante"]; Senior [label="AlunoSenior"];
+  Turma [label="{«interface» ComTurma|+ getCodigoTurma(): int\l+ exigeAtividadeContratada(): boolean\l+ vagasDisponiveis(): int\l+ ocuparVaga(): boolean\l+ liberarVaga(): boolean\l}", fillcolor="#e8f5f1", color="#367f68"];
+  Avaliacao [label="{AvaliacaoFisica|- codigoTurma: int\l- horario: String\l- vagas: ControleVagas\l- atendimentosMatriculados: int\l}"];
+  Controle [label="{ControleVagas|- proximoCodigoTurma: static int\l- capacidadeMaxima: int\l- ocupadas: int\l}"];
+  Matricula [label="{Matricula|- codigo: int\l- aluno: Aluno\l- atividades: List\l- turmas: List\l- ativa: boolean\l|+ calcularMensalidadeComDesconto()\l+ trancar()\l+ reativar()\l}"];
+  Gerenciador [label="{GerenciadorMatriculas|- matriculas: List\l|+ cadastrar()\l+ buscarPorCpf()\l+ alterarStatus()\l}"];
+  Academia [label="{Academia|- alunos: ArrayList\l- atividades: ArrayList\l- turmas: ArrayList\l- matriculas: GerenciadorMatriculas\l|+ matricular()\l+ inscrever()\l+ cancelarInscricao()\l}"];
+  Relatorio [label="{Relatorio|- academia: Academia\l|+ faturamentoDoMes()\l+ mensalidadeDoAluno()\l}"];
+  Menu [label="{Menu|- scanner: Scanner\l- academia: Academia\l- relatorios: Relatorio\l|+ executar()\l}"];
+  Main [label="Main"];
+  Musculacao -> Atividade [arrowhead=empty]; Natacao -> Atividade [arrowhead=empty]; Pilates -> Atividade [arrowhead=empty];
+  Regular -> Aluno [arrowhead=empty]; Estudante -> Aluno [arrowhead=empty]; Senior -> Aluno [arrowhead=empty];
+  Natacao -> Turma [style=dashed, arrowhead=empty]; Pilates -> Turma [style=dashed, arrowhead=empty]; Avaliacao -> Turma [style=dashed, arrowhead=empty];
+  Avaliacao -> Controle [dir=both, arrowtail=diamond, arrowhead=none, headlabel="1"];
+  Academia -> Gerenciador [dir=both, arrowtail=diamond, arrowhead=none, headlabel="1"];
+  Gerenciador -> Matricula [dir=both, arrowtail=diamond, arrowhead=none, headlabel="0..*"];
+  Academia -> Aluno [dir=both, arrowtail=odiamond, arrowhead=none, headlabel="0..*"];
+  Academia -> Atividade [dir=both, arrowtail=odiamond, arrowhead=none, headlabel="0..*"];
+  Academia -> Turma [dir=both, arrowtail=odiamond, arrowhead=none, headlabel="0..*"];
+  Matricula -> Aluno [headlabel="1"]; Matricula -> Atividade [headlabel="0..*"]; Matricula -> Turma [headlabel="0..*"];
+  Relatorio -> Academia [headlabel="1"];
+  Menu -> Academia [dir=both, arrowtail=diamond, arrowhead=none]; Menu -> Relatorio [dir=both, arrowtail=diamond, arrowhead=none];
+  Main -> Menu [style=dashed, label="cria"];
+  {rank=same; Atividade; Aluno; Turma; Controle}
+}

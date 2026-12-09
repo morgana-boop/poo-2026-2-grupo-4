@@ -1,11 +1,13 @@
 package atividades;
 
 import turmas.ComTurma;
+import turmas.ControleVagas;
 
 public class Natacao extends Atividade implements ComTurma {
 
 	private static final double MULTIPLICADOR = 1.40;
 
+	private final int codigoTurma;
 	private final int capacidadeMaxima;
 	private int vagasOcupadas;
 
@@ -16,13 +18,19 @@ public class Natacao extends Atividade implements ComTurma {
 			throw new IllegalArgumentException("Capacidade máxima deve ser maior que zero.");
 		}
 
+		this.codigoTurma = ControleVagas.gerarCodigoTurma();
 		this.capacidadeMaxima = capacidadeMaxima;
 		this.vagasOcupadas = 0;
 	}
 
 	@Override
 	public double calcularMensalidade() {
-		return this.valorBase * MULTIPLICADOR;
+		return getValorBase() * MULTIPLICADOR;
+	}
+
+	@Override
+	public int getCodigoTurma() {
+		return codigoTurma;
 	}
 
 	@Override

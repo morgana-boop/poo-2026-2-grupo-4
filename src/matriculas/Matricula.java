@@ -95,21 +95,21 @@ public void adicionarTurma(ComTurma turma){
     if(!turmas.contains(turma)){
         turmas.add(turma);
     }
-    if(turma instanceof Atividade && !atividades.contains(turma)){
-        atividades.add((Atividade)turma);
-    }
 }
 public boolean removerTurma(ComTurma turma){
     if(turma == null){
         return  false;
     }
-    boolean removida = turmas.remove(turma);
-    if(turma instanceof Atividade){
-        atividades.remove(turma);
-    }
-    return removida;
+    return turmas.remove(turma);
 }
     public void trancar(){
+        if (!ativa) {
+            return;
+        }
+        for (ComTurma turma : turmas) {
+            turma.liberarVaga();
+        }
+        turmas.clear();
         this.ativa = false;
     }
 
@@ -117,7 +117,7 @@ public boolean removerTurma(ComTurma turma){
         if(!this.ativa) {
             throw new IllegalStateException("A matrícula já está trancada");
         }
-        this.ativa = false;
+        trancar();
     }
     public void reativar(){
         this.ativa = true;

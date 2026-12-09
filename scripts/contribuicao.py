@@ -16,11 +16,6 @@ MEMBROS = {
     "Marcos Chagas": ["nuitmorgana@gmail.com"],
 }
 
-# Contas de teste ou serviço que devem ser ignoradas sem gerar alerta no README
-EMAILS_IGNORADOS = {
-    "morgscollab@teste.com",
-}
-
 EMAIL_PARA_NOME = {
     email.lower(): nome
     for nome, emails in MEMBROS.items()
@@ -111,98 +106,44 @@ def linhas_com_codigo(codigo: str) -> set[int]:
     return validas
 
 
-def linhas_adicionadas(diff: str) -> set[int]:
-    adicionadas = set()
-    linha_nova = 0
-
-    for linha in diff.splitlines():
-        if linha.startswith("@@"):
-            match = re.search(r"\+(\d+)(?:,(\d+))?", linha)
-            if match:
-                linha_nova = int(match.group(1))
-
-        elif linha.startswith("+++"):
-            continue
-
-        elif linha.startswith("+"):
-            adicionadas.add(linha_nova)
-            linha_nova += 1
-
-        elif linha.startswith("-"):
-            continue
-
-        elif linha.startswith(" "):
-            linha_nova += 1
-
-    return adicionadas
-
-
-def calcular_metricas(ref: str = "--all"):
+def calcular_metricas(ref: str = "HEAD"):
+    # A entrega é um único commit, não a soma histórica de adições.
+    if git("rev-parse", "--is-shallow-repository").decode().strip() == "true":
+        raise RuntimeError("Histórico incompleto. Execute git fetch --unshallow.")
+    commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").decode().strip()
     linhas_por_membro = Counter()
     commits_por_membro = Counter()
     emails_nao_mapeados = Counter()
 
-    commits = (
-        git("log", ref, "--no-merges", "--format=%H%x09%ae")
-        .decode(errors="replace")
-        .splitlines()
-    )
+    for email in git("log", commit, "--no-merges", "--format=%ae").decode().splitlines():
+        nome = EMAIL_PARA_NOME.get(email.strip().lower())
+        if nome:
+            commits_por_membro[nome] += 1
 
-    for registro in commits:
-        if "\t" not in registro:
+    arquivos = git("ls-tree", "-r", "-z", "--name-only", commit).decode().split("\0")
+    for arquivo in arquivos:
+        if not arquivo.endswith(".java"):
             continue
-
-        commit, email = registro.split("\t", 1)
-        email = email.strip().lower()
-
-        if email in EMAILS_IGNORADOS:
-            continue
-
-        nome = EMAIL_PARA_NOME.get(email)
-        if not nome:
-            emails_nao_mapeados[email] += 1
-            continue
-
-        commits_por_membro[nome] += 1
-
-        arquivos = (
-            git(
-                "diff-tree",
-                "--root",
-                "--no-commit-id",
-                "--name-only",
-                "-r",
-                "--diff-filter=AM",
-                commit,
-            )
-            .decode(errors="replace")
-            .splitlines()
-        )
-
-        for arquivo in arquivos:
-            if not arquivo.endswith(".java"):
-                continue
-
-            try:
-                codigo = git("show", f"{commit}:{arquivo}").decode(
-                    "utf-8", errors="replace"
-                )
-                diff = git(
-                    "show",
-                    "--format=",
-                    "--no-ext-diff",
-                    "--unified=0",
-                    commit,
-                    "--",
-                    arquivo,
-                ).decode("utf-8", errors="replace")
-
-                validas = linhas_com_codigo(codigo)
-                adicionadas = linhas_adicionadas(diff)
-                linhas_por_membro[nome] += len(validas & adicionadas)
-
-            except subprocess.CalledProcessError:
-                continue
+        codigo = git("show", f"{commit}:{arquivo}").decode("utf-8", errors="replace")
+        validas = linhas_com_codigo(codigo)
+        blame = git("blame", "-w", "-M", "-C", "-C", "--line-porcelain", commit, "--", arquivo)
+        email = ""
+        numero = 0
+        for linha in blame.decode("utf-8", errors="replace").splitlines():
+            if linha.startswith("author-mail "):
+                email = linha[len("author-mail "):].strip("<>").lower()
+            elif linha.startswith("\t"):
+                numero += 1
+                if numero not in validas:
+                    continue
+                nome = EMAIL_PARA_NOME.get(email)
+                if nome:
+                    linhas_por_membro[nome] += 1
+                else:
+                    # Inclui contas de teste e autores desconhecidos no denominador.
+                    emails_nao_mapeados[email or "(sem e-mail)"] += 1
+        if numero != len(codigo.splitlines()):
+            raise RuntimeError(f"Contagem inconsistente de linhas: {arquivo}")
 
     return linhas_por_membro, commits_por_membro, emails_nao_mapeados
 
@@ -220,8 +161,8 @@ def gerar_markdown(
 ) -> str:
     fuso_brt = timezone(timedelta(hours=-3))
     agora = datetime.now(fuso_brt).strftime("%d/%m/%Y às %H:%M (BRT)")
-    total_linhas = sum(linhas_por_membro.values())
-    escopo = "todas as branches (`--all`)" if ref == "--all" else f"branch `{ref}`"
+    total_linhas = sum(linhas_por_membro.values()) + sum(emails_nao_mapeados.values())
+    escopo = git("rev-parse", "--verify", f"{ref}^{{commit}}").decode().strip()
 
     ordenados = sorted(
         MEMBROS.keys(),
@@ -233,12 +174,12 @@ def gerar_markdown(
         MARCADOR_INICIO,
         "## 📊 Métricas de Contribuição (Java)",
         "",
-        f"- **Escopo analisado:** {escopo} (desde o commit inicial)",
+        f"- **Commit analisado:** `{escopo}`",
         f"- **Total de linhas válidas de código:** `{total_linhas}`",
         f"- **Última atualização:** {agora}",
         "",
-        "| Integrante | Commits | Linhas Válidas | Participação | Progresso |",
-        "| :--- | :---: | :---: | :---: | :--- |",
+        "| Integrante | Commits | Linhas Válidas | Participação | Situação | Progresso |",
+        "| :--- | :---: | :---: | :---: | :---: | :--- |",
     ]
 
     for nome in ordenados:
@@ -246,22 +187,26 @@ def gerar_markdown(
         qtd_commits = commits_por_membro[nome]
         pct = (qtd / total_linhas * 100) if total_linhas else 0.0
         barra = barra_progresso(pct)
+        situacao = "OK" if total_linhas and qtd * 100 >= 15 * total_linhas else "Abaixo de 15%"
         linhas_md.append(
-            f"| **{nome}** | {qtd_commits} | `{qtd}` | **{pct:.2f}%** | `{barra}` |"
+            f"| **{nome}** | {qtd_commits} | `{qtd}` | **{pct:.2f}%** | {situacao} | `{barra}` |"
         )
 
     if emails_nao_mapeados:
         ignorados = ", ".join(
-            f"`{email}` ({qtd} commits)"
+            f"`{email}` ({qtd} linhas)"
             for email, qtd in emails_nao_mapeados.most_common()
         )
         linhas_md.extend(
             [
                 "",
-                f"> ⚠️ **E-mails fora do mapeamento detectados no histórico:** {ignorados}. "
-                "Adicione-os em `MEMBROS` no arquivo `scripts/contribuicao.py` caso pertençam à equipe.",
+                f"> ⚠️ **Linhas de autores fora do mapeamento (incluídas no total):** {ignorados}. "
+                "Adicione-os em `MEMBROS` no arquivo `scripts/contribuicao.py` somente se a identidade for confirmada.",
             ]
         )
+
+    if any(linhas_por_membro[n] * 100 < 15 * total_linhas for n in MEMBROS) or not total_linhas:
+        linhas_md.append("\n**Atenção:** a regra dos 15% não foi atendida.")
 
     linhas_md.append(MARCADOR_FIM)
     return "\n".join(linhas_md)
@@ -308,8 +253,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--ref",
-        default="--all",
-        help="Referência Git a analisar (padrão: --all; use 'main' para apenas a branch principal).",
+        default="HEAD",
+        help="Commit, tag ou branch a analisar (padrão: HEAD).",
     )
     parser.add_argument(
         "--readme",
@@ -319,7 +264,12 @@ def main() -> None:
     )
     args = parser.parse_args(normalizar_argv(sys.argv[1:]))
 
-    linhas, commits, nao_mapeados = calcular_metricas(ref=args.ref)
+    if args.ref.startswith("-"):
+        parser.error("Informe uma única referência Git, não --all.")
+    try:
+        linhas, commits, nao_mapeados = calcular_metricas(ref=args.ref)
+    except (RuntimeError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f"Erro: {exc}\n")
     relatorio_md = gerar_markdown(linhas, commits, nao_mapeados, ref=args.ref)
 
     if args.readme:

@@ -2,6 +2,13 @@ package turmas;
 
 public interface ComTurma {
 
+    int getCodigoTurma();
+
+    // Turmas de atividades exigem contratação; AvaliacaoFisica sobrescreve a regra.
+    default boolean exigeAtividadeContratada() {
+        return true;
+    }
+
     int vagasDisponiveis();
 
     boolean ocuparVaga();

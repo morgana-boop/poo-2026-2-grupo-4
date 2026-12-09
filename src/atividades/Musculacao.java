@@ -10,6 +10,6 @@ public class Musculacao extends Atividade {
 
     @Override
     public double calcularMensalidade() {
-        return super.valorBase * MULTIPLICADOR;
+        return getValorBase() * MULTIPLICADOR;
     }
 }

@@ -26,7 +26,7 @@ public class Relatorio {
         boolean encontrou = false;
         for (ComTurma turma : turmas) {
             if (turma != null && turma.temVagaDisponivel()) {
-                sb.append("\n").append(turma.descrever());
+                sb.append("\nTurma #").append(turma.getCodigoTurma()).append(" - ").append(turma.descrever());
                 encontrou = true;
             }
         }
@@ -106,16 +106,8 @@ public class Relatorio {
     }
 
     public String faturamentoDoMes() {
-        ArrayList<Matricula> matriculas = academia.getMatriculas();
-        double total = 0.0;
-        int ativas = 0;
-
-        for (Matricula matricula : matriculas) {
-            if (matricula != null && matricula.verificacaoAtiva()) {
-                total += matricula.calcularMensalidadeComDesconto();
-                ativas++;
-            }
-        }
+        double total = academia.calcularFaturamentoMensal();
+        int ativas = academia.contarMatriculasAtivas();
 
         return String.format(
                 "=== FATURAMENTO DO MÊS ===%n"

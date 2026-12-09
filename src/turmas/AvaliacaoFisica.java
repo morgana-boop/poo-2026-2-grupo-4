@@ -1,59 +1,11 @@
 package turmas;
 
-class ControleVagas {
-
-    private final int capacidadeMaxima;
-    private int ocupadas;
-
-    ControleVagas(int capacidadeMaxima) {
-        if (capacidadeMaxima <= 0) {
-            throw new IllegalArgumentException("A capacidade máxima deve ser maior que zero.");
-        }
-        this.capacidadeMaxima = capacidadeMaxima;
-    }
-
-    int disponiveis() {
-        return capacidadeMaxima - ocupadas;
-    }
-
-    boolean ocupar() {
-        if (disponiveis() <= 0) {
-            return false;
-        }
-        ocupadas++;
-        return true;
-    }
-
-    boolean liberar() {
-        if (ocupadas <= 0) {
-            return false;
-        }
-        ocupadas--;
-        return true;
-    }
-
-    void zerar() {
-        ocupadas = 0;
-    }
-
-    int getCapacidadeMaxima() {
-        return capacidadeMaxima;
-    }
-
-    int getOcupadas() {
-        return ocupadas;
-    }
-
-    double taxaOcupacao() {
-        return (ocupadas * 100.0) / capacidadeMaxima;
-    }
-}
-
 public class AvaliacaoFisica implements ComTurma {
 
     private static final double VALOR_PADRAO_NAO_MATRICULADO = 50.00;
 
     private final ControleVagas vagas;
+    private final int codigoTurma;
     private String horario;
     private double valorNaoMatriculado;
 
@@ -69,6 +21,7 @@ public class AvaliacaoFisica implements ComTurma {
         this.vagas = new ControleVagas(capacidadeMaxima);
         this.horario = validarHorario(horario);
         this.valorNaoMatriculado = validarValor(valorNaoMatriculado);
+        this.codigoTurma = ControleVagas.gerarCodigoTurma();
     }
 
     // ---------- Validações (única fonte de verdade) ----------
@@ -88,6 +41,16 @@ public class AvaliacaoFisica implements ComTurma {
     }
 
     // ---------- Vagas (ComTurma) ----------
+
+    @Override
+    public int getCodigoTurma() {
+        return codigoTurma;
+    }
+
+    @Override
+    public boolean exigeAtividadeContratada() {
+        return false;
+    }
 
     @Override
     public int vagasDisponiveis() {
@@ -206,9 +169,7 @@ public class AvaliacaoFisica implements ComTurma {
     @Override
     public String descrever() {
         return String.format(
-                "Avaliação Física | Horário: %s | Vagas: %d/%d | Matriculados: Gratuita"
-                        + " | Não matriculados: R$ %.2f | Faturamento: R$ %.2f",
-                horario, vagasDisponiveis(), getCapacidadeMaxima(),
-                valorNaoMatriculado, faturamento);
+                "Avaliação Física | Horário: %s | Vagas: %d/%d | Matriculados: Gratuita",
+                horario, vagasDisponiveis(), getCapacidadeMaxima());
     }
 }
