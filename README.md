@@ -1,24 +1,44 @@
 # Sistema Academia - Grupo 4
-Projeto Programação Orientada a Objetos
+
+Projeto de Programação Orientada a Objetos  
 IFMA - Ciência da Computação - 2026.2
+
+## Sobre o projeto
+
+Sistema de gerenciamento de academia desenvolvido em Java, aplicando os conceitos de Programação Orientada a Objetos (POO), incluindo encapsulamento, abstração, herança, polimorfismo, interfaces, associações, agregações e composições.
 
 ## Como executar
 
 **Pré-requisito:** JDK 17 ou superior.
 
-Na raiz do repositório, compile todos os arquivos Java:
+Na raiz do repositório, compile os arquivos Java:
 
 ```bash
 javac -d out $(find src -name "*.java")
 ```
 
-Depois, execute a classe principal:
+Execute a classe principal:
 
 ```bash
 java -cp out app.Main
 ```
 
-> Os arquivos devem declarar o pacote correspondente à sua pasta (`package app;`, `package alunos;` etc.). O comando de execução pressupõe que `Main.java` declara `package app;` e contém o método `public static void main(String[] args)`.
+## Estrutura do projeto
+
+| Arquivo ou diretório | Responsabilidade |
+|---|---|
+| `src/alunos/` | Cadastro e categorias de alunos |
+| `src/atividades/` | Modalidades e cálculo de mensalidades |
+| `src/turmas/` | Gerenciamento de turmas e vagas |
+| `src/matriculas/` | Matrículas e inscrições |
+| `src/core/` | Regras de negócio e integração |
+| `src/relatorios/` | Geração de relatórios |
+| `src/app/` | Menu e inicialização do sistema |
+| `scripts/` | Scripts auxiliares |
+| `diagrama-uml.svg` | Diagrama de classes UML |
+| `diagrama-uml.html` | Documentação UML detalhada |
+| `mapa_git.py` | Gerador de mapas do histórico Git |
+| `mapa-git.html` | Visualização do histórico Git |
 
 ## Divisão de responsabilidades
 
@@ -33,16 +53,47 @@ java -cp out app.Main
 
 ## Diagrama de classes (UML)
 
-Representação da arquitetura orientada a objetos do
-Sistema Academia e dos relacionamentos entre suas classes.
+Representação da arquitetura orientada a objetos do Sistema Academia, incluindo suas 17 classes e interfaces, relacionamentos, multiplicidades e respectivas notações UML.
 
 <p align="center">
-  <img src="https://i.imgur.com/yH3kPXp.png"
-       alt="Diagrama de classes UML"
+  <img src="./diagrama-uml.svg"
+       alt="Diagrama de classes UML do Sistema Academia"
        width="100%">
 </p>
 
+[Consultar documentação UML detalhada (HTML)](./diagrama-uml.html)
+
+A documentação detalhada apresenta os principais atributos, métodos, relacionamentos e justificativas das multiplicidades. Para visualizar a versão interativa, abra o arquivo HTML localmente no navegador.
+
+## Histórico de desenvolvimento
+
+O projeto utiliza Git e GitHub para controle de versões, desenvolvimento colaborativo, gerenciamento de branches e integração por Pull Requests.
+
+- [Histórico de commits](https://github.com/morgana-boop/poo-2026-2-grupo-4/commits/main/)
+- [Branches](https://github.com/morgana-boop/poo-2026-2-grupo-4/branches)
+- [Pull Requests](https://github.com/morgana-boop/poo-2026-2-grupo-4/pulls)
+- [Mapa de desenvolvimento](https://github.com/morgana-boop/poo-2026-2-grupo-4/network)
+- [Mapa interativo do histórico Git (HTML)](./mapa-git.html)
+
+### Gerar o mapa atualizado
+
+O script `mapa_git.py` permite gerar uma representação visual do histórico local, incluindo commits, autores, branches e merges.
+
+**Pré-requisitos:** Git e Python 3.
+
+```bash
+git fetch --all
+python3 mapa_git.py
+```
+
+No Linux, abra o mapa gerado:
+
+```bash
+xdg-open mapa-git.html
+```
+
 ## Declaração de uso de IA
 
-Gemini foi usado para delegar o trabalho de cada integrante sobre o que foi exigido pelo professor.
-ChatGPT foi utilizado para auxiliar na elaboração do diagrama de classes do sistema.
+Gemini foi utilizado para auxiliar na divisão das responsabilidades entre os integrantes, conforme os requisitos estabelecidos pelo professor.
+
+ChatGPT foi utilizado para auxiliar na elaboração da documentação, do diagrama de classes UML e da ferramenta de visualização do histórico Git.
