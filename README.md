@@ -36,11 +36,125 @@ java -cp out app.Main
 Representação da arquitetura orientada a objetos do
 Sistema Academia e dos relacionamentos entre suas classes.
 
-<p align="center">
-  <img src="https://i.imgur.com/yH3kPXp.png"
-       alt="Diagrama de classes UML"
-       width="100%">
-</p>
+<div align="center">
+
+<h3>Fluxo principal</h3>
+
+<table>
+  <tr>
+    <th>Origem</th>
+    <th>Ligação</th>
+    <th>Destino</th>
+  </tr>
+  <tr>
+    <td><strong>Main</strong></td>
+    <td>cria →</td>
+    <td><strong>Menu</strong></td>
+  </tr>
+  <tr>
+    <td><strong>Menu</strong></td>
+    <td>cria e usa →</td>
+    <td><strong>Academia</strong> e <strong>Relatorio</strong></td>
+  </tr>
+  <tr>
+    <td><strong>Relatorio</strong></td>
+    <td>consulta →</td>
+    <td><strong>Academia</strong></td>
+  </tr>
+  <tr>
+    <td><strong>Academia</strong></td>
+    <td>compõe →</td>
+    <td><strong>GerenciadorMatriculas</strong></td>
+  </tr>
+  <tr>
+    <td><strong>GerenciadorMatriculas</strong></td>
+    <td>compõe 0..* →</td>
+    <td><strong>Matricula</strong></td>
+  </tr>
+</table>
+
+<h3>Herança e interface</h3>
+
+<table>
+  <tr>
+    <th>Classe abstrata / interface</th>
+    <th>Implementações</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>«abstract» Atividade</strong><br>
+      <sub>calcularMensalidade()</sub>
+    </td>
+    <td align="center">
+      <strong>Musculacao</strong><br>
+      <strong>Natacao</strong><br>
+      <strong>Pilates</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>«abstract» Aluno</strong><br>
+      <sub>percentualDeDesconto()</sub>
+    </td>
+    <td align="center">
+      <strong>AlunoRegular</strong><br>
+      <strong>AlunoEstudante</strong><br>
+      <strong>AlunoSenior</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>«interface» ComTurma</strong><br>
+      <sub>ocuparVaga() / liberarVaga()</sub>
+    </td>
+    <td align="center">
+      <strong>Natacao</strong><br>
+      <strong>Pilates</strong><br>
+      <strong>AvaliacaoFisica</strong>
+    </td>
+  </tr>
+</table>
+
+<h3>Relações principais</h3>
+
+<table>
+  <tr>
+    <th>Origem</th>
+    <th>Relação</th>
+    <th>Destino</th>
+  </tr>
+  <tr>
+    <td><strong>Academia</strong></td>
+    <td>agrega 0..*</td>
+    <td>
+      <strong>Aluno</strong>,
+      <strong>Atividade</strong> e
+      <strong>ComTurma</strong>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Matricula</strong></td>
+    <td>associa</td>
+    <td>
+      1 <strong>Aluno</strong>,
+      0..* <strong>Atividade</strong> e
+      0..* <strong>ComTurma</strong>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>AvaliacaoFisica</strong></td>
+    <td>compõe 1</td>
+    <td><strong>ControleVagas</strong></td>
+  </tr>
+</table>
+
+<sub>
+  Legenda: «abstract» = classe abstrata ·
+  «interface» = contrato ·
+  0..* = zero ou muitos objetos
+</sub>
+
+</div>
 
 ## Declaração de uso de IA
 
